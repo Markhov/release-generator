@@ -1,0 +1,47 @@
+name: Generate Automated Release
+
+# Trigger the workflow only when a new tag starting with 'v' is pushed (e.g., v1.2.0)
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-release-assets:
+    runs-on: ubuntu-latest
+    
+    # Required permissions to create a GitHub Release and upload files
+    permissions:
+      contents: write 
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          # CRITICAL: fetch-depth: 0 pulls the entire git history. 
+          # Without this, git diff and git describe cannot see the previous tags.
+          fetch-depth: 0 
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Gemini CLI
+        run: npm install -g gemini-api-cli
+
+      - name: Generate Notes & HTML Dashboard
+        env:
+          # Injects the key securely from GitHub Settings
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} 
+        run: ./scripts/generate-release.sh
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          # Uses the Markdown file as the body text of the GitHub Release page
+          body_path: RELEASE_NOTES_${{ github.ref_name }}.md
+          # Attaches both files as downloadable assets
+          files: |
+            RELEASE_NOTES_${{ github.ref_name }}.md
+            release-${{ github.ref_name }}.html

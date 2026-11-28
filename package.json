@@ -1,0 +1,15 @@
+{
+  "name": "release-generator",
+  "version": "1.0.0",
+  "description": "Automated release notes generator",
+  "scripts": {
+    "release": "./scripts/generate-release.sh"
+  },
+  "keywords": [
+    "release",
+    "changelog",
+    "release-notes",
+    "automation"
+  ],
+  "license": "ISC"
+}
