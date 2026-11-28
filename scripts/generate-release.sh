@@ -26,7 +26,7 @@ MD_OUTPUT="RELEASE_NOTES_${LATEST_TAG}.md"
 
 echo "📝 Synthesizing diffs into Markdown..."
 for i in {1..5}; do
-  if gemini-api generate -m gemini-3.5-flash-lite -t 0.1 --system "$MD_SYS" "$(cat "$MD_PROMPT_FILE")" > "$MD_OUTPUT" && [ -s "$MD_OUTPUT" ]; then
+  if gemini-api generate -m gemini-3.5-flash-lite --temperature 0.1 --system "$MD_SYS" "$(cat "$MD_PROMPT_FILE")" > "$MD_OUTPUT" && [ -s "$MD_OUTPUT" ]; then
     break
   fi
   echo "API busy. Retrying in 15 seconds (Attempt $i/5)..."
@@ -49,7 +49,7 @@ HTML_OUTPUT="release-${LATEST_TAG}.html"
 
 echo "🌐 Generating dynamic HTML dashboard..."
 for i in {1..5}; do
-  if gemini-api generate -m gemini-3.5-flash-lite -t 0.1 --system "$HTML_SYS" "$(cat "$HTML_PROMPT_FILE")" > "$HTML_OUTPUT" && [ -s "$HTML_OUTPUT" ]; then
+  if gemini-api generate -m gemini-3.5-flash-lite --temperature 0.1 --system "$HTML_SYS" "$(cat "$HTML_PROMPT_FILE")" > "$HTML_OUTPUT" && [ -s "$HTML_OUTPUT" ]; then
     break
   fi
   echo "API busy. Retrying in 15 seconds (Attempt $i/5)..."
