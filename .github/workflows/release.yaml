@@ -27,8 +27,8 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install Gemini CLI
-        run: npm install -g gemini-api-cli
+      - name: Install Official Gemini API CLI
+        run: curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh | sudo bash
 
       - name: Generate Notes & HTML Dashboard
         env:
