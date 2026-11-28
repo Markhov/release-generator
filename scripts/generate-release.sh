@@ -28,7 +28,7 @@ EOF
 MD_OUTPUT="RELEASE_NOTES_${LATEST_TAG}.md"
 echo "📝 Synthesizing diffs into Markdown..."
 for i in {1..5}; do
-  if gemini-api generate -m gemini-3.5-flash "$MD_PROMPT_FILE" > "$MD_OUTPUT" && [ -s "$MD_OUTPUT" ]; then
+  if gemini-api generate -m gemini-1.5-flash "$MD_PROMPT_FILE" > "$MD_OUTPUT" && [ -s "$MD_OUTPUT" ]; then
     break
   fi
   echo "API busy. Retrying in 15 seconds (Attempt $i/5)..."
@@ -58,7 +58,7 @@ EOF
 HTML_OUTPUT="release-${LATEST_TAG}.html"
 echo "📝 Synthesizing diffs into Markdown..."
 for i in {1..5}; do
-  if gemini-api generate -m gemini-3.5-flash "$MD_PROMPT_FILE" > "$MD_OUTPUT" && [ -s "$MD_OUTPUT" ]; then
+  if gemini-api generate -m gemini-1.5-flash "$MD_PROMPT_FILE" > "$MD_OUTPUT" && [ -s "$MD_OUTPUT" ]; then
     break
   fi
   echo "API busy. Retrying in 15 seconds (Attempt $i/5)..."
