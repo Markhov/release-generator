@@ -7,12 +7,14 @@ PREVIOUS_TAG=$(git describe --tags --abbrev=0 "$LATEST_TAG^" 2>/dev/null || git 
 
 echo "🚀 Generating release assets for $LATEST_TAG (Changes since $PREVIOUS_TAG)..."
 
-# 2. Extract Git data (excluding massive lockfiles)
+# 2. Extract Git data
 COMMITS=$(git log "$PREVIOUS_TAG..$LATEST_TAG" --pretty=format:"* %s (%h)")
 DIFFS=$(git diff "$PREVIOUS_TAG..$LATEST_TAG" -- ':!*-lock.json' ':!*.map')
 
 # 3. Stage 1: Generate Markdown Release Notes
 MD_PROMPT_FILE=$(mktemp)
+MD_BODY_FILE=$(mktemp)
+
 cat <<EOF > "$MD_PROMPT_FILE"
 ### Commit Log
 $COMMITS
@@ -21,12 +23,22 @@ $COMMITS
 $DIFFS
 EOF
 
-MD_SYS="You are a Lead Technical Writer. Translate these git commits and code diffs into clean, human-readable release notes. Output ONLY standard Markdown grouping changes into: ### 🚀 Features, ### 🐛 Bug Fixes, and ### 🛠️ Under the Hood. Focus on user-facing value."
+cat <<EOF > "$MD_BODY_FILE"
+{
+  "systemInstruction": {
+    "parts": [{ "text": "You are a Lead Technical Writer. Translate these git commits and code diffs into clean, human-readable release notes. Output ONLY standard Markdown grouping changes into: ### 🚀 Features, ### 🐛 Bug Fixes, and ### 🛠️ Under the Hood. Focus on user-facing value." }]
+  },
+  "generationConfig": {
+    "temperature": 0.1
+  }
+}
+EOF
+
 MD_OUTPUT="RELEASE_NOTES_${LATEST_TAG}.md"
 
 echo "📝 Synthesizing diffs into Markdown..."
 for i in {1..5}; do
-  if gemini-api generate -m gemini-3.5-flash-lite --temperature 0.1 --system "$MD_SYS" "$(cat "$MD_PROMPT_FILE")" > "$MD_OUTPUT" && [ -s "$MD_OUTPUT" ]; then
+  if gemini-api generate -m gemini-3.5-flash-lite --body "@$MD_BODY_FILE" "$(cat "$MD_PROMPT_FILE")" > "$MD_OUTPUT" && [ -s "$MD_OUTPUT" ]; then
     break
   fi
   echo "API busy. Retrying in 15 seconds (Attempt $i/5)..."
@@ -39,17 +51,29 @@ done
 
 # 4. Stage 2: Generate the Dynamic HTML Dashboard
 HTML_PROMPT_FILE=$(mktemp)
+HTML_BODY_FILE=$(mktemp)
+
 cat <<EOF > "$HTML_PROMPT_FILE"
 ### Release Notes
 $(cat "$MD_OUTPUT")
 EOF
 
-HTML_SYS="You are an expert frontend developer. Convert the provided Markdown release notes into a single-file, interactive HTML page. Requirements: Use embedded CSS/JS. Include a modern UI with a dark mode toggle. Add interactive filters for Features, Bugs, and Under the Hood. Output ONLY valid HTML code starting with <!DOCTYPE html>. Do not wrap it in markdown codeblocks."
+cat <<EOF > "$HTML_BODY_FILE"
+{
+  "systemInstruction": {
+    "parts": [{ "text": "You are an expert frontend developer. Convert the provided Markdown release notes into a single-file, interactive HTML page. Requirements: Use embedded CSS/JS. Include a modern UI with a dark mode toggle. Add interactive filters for Features, Bugs, and Under the Hood. Output ONLY valid HTML code starting with <!DOCTYPE html>. Do not wrap it in markdown codeblocks." }]
+  },
+  "generationConfig": {
+    "temperature": 0.1
+  }
+}
+EOF
+
 HTML_OUTPUT="release-${LATEST_TAG}.html"
 
 echo "🌐 Generating dynamic HTML dashboard..."
 for i in {1..5}; do
-  if gemini-api generate -m gemini-3.5-flash-lite --temperature 0.1 --system "$HTML_SYS" "$(cat "$HTML_PROMPT_FILE")" > "$HTML_OUTPUT" && [ -s "$HTML_OUTPUT" ]; then
+  if gemini-api generate -m gemini-3.5-flash-lite --body "@$HTML_BODY_FILE" "$(cat "$HTML_PROMPT_FILE")" > "$HTML_OUTPUT" && [ -s "$HTML_OUTPUT" ]; then
     break
   fi
   echo "API busy. Retrying in 15 seconds (Attempt $i/5)..."
@@ -61,7 +85,7 @@ for i in {1..5}; do
 done
 
 # Clean up
-rm "$MD_PROMPT_FILE" "$HTML_PROMPT_FILE"
+rm "$MD_PROMPT_FILE" "$HTML_PROMPT_FILE" "$MD_BODY_FILE" "$HTML_BODY_FILE"
 
 echo "✅ Success! Assets created:"
 echo "   - $MD_OUTPUT"
