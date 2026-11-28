@@ -7,6 +7,10 @@ PREVIOUS_TAG=$(git describe --tags --abbrev=0 "$LATEST_TAG^" 2>/dev/null || git 
 
 echo "🚀 Generating release assets for $LATEST_TAG (Changes since $PREVIOUS_TAG)..."
 
+# 2. Extract Git data
+COMMITS=$(git log "$PREVIOUS_TAG..$LATEST_TAG" --pretty=format:"* %s (%h)")
+DIFFS=$(git diff "$PREVIOUS_TAG..$LATEST_TAG" -- ':!*-lock.json' ':!*.map')
+
 # 3. Stage 1: Generate Markdown Release Notes
 MD_PROMPT_FILE=$(mktemp)
 MD_BODY_FILE=$(mktemp)
@@ -19,13 +23,13 @@ $COMMITS
 $DIFFS
 EOF
 
-# Safely construct the JSON payload
+# Safely construct the flattened CLI JSON payload
 jq -n \
-  --arg prompt "$(cat "$MD_PROMPT_FILE")" \
+  --arg input "$(cat "$MD_PROMPT_FILE")" \
   --arg sys "You are a Lead Technical Writer. Translate these git commits and code diffs into clean, human-readable release notes. Output ONLY standard Markdown grouping changes into: ### 🚀 Features, ### 🐛 Bug Fixes, and ### 🛠️ Under the Hood. Focus on user-facing value." \
   '{
-    contents: [{ role: "user", parts: [{ text: $prompt }] }],
-    system_instruction: { parts: [{ text: $sys }] },
+    input: $input,
+    system_instruction: $sys,
     generation_config: { temperature: 0.1 }
   }' > "$MD_BODY_FILE"
 
@@ -33,7 +37,6 @@ MD_OUTPUT="RELEASE_NOTES_${LATEST_TAG}.md"
 
 echo "📝 Synthesizing diffs into Markdown..."
 for i in {1..5}; do
-  # Note: We drop the positional argument and only pass the body flag
   if gemini-api generate -m gemini-3.5-flash-lite --body "@$MD_BODY_FILE" > "$MD_OUTPUT" && [ -s "$MD_OUTPUT" ]; then
     break
   fi
@@ -54,13 +57,13 @@ cat <<EOF > "$HTML_PROMPT_FILE"
 $(cat "$MD_OUTPUT")
 EOF
 
-# Safely construct the JSON payload
+# Safely construct the flattened CLI JSON payload
 jq -n \
-  --arg prompt "$(cat "$HTML_PROMPT_FILE")" \
+  --arg input "$(cat "$HTML_PROMPT_FILE")" \
   --arg sys "You are an expert frontend developer. Convert the provided Markdown release notes into a single-file, interactive HTML page. Requirements: Use embedded CSS/JS. Include a modern UI with a dark mode toggle. Add interactive filters for Features, Bugs, and Under the Hood. Output ONLY valid HTML code starting with <!DOCTYPE html>. Do not wrap it in markdown codeblocks." \
   '{
-    contents: [{ role: "user", parts: [{ text: $prompt }] }],
-    system_instruction: { parts: [{ text: $sys }] },
+    input: $input,
+    system_instruction: $sys,
     generation_config: { temperature: 0.1 }
   }' > "$HTML_BODY_FILE"
 
