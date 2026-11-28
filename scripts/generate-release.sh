@@ -27,7 +27,7 @@ EOF
 
 MD_OUTPUT="RELEASE_NOTES_${LATEST_TAG}.md"
 echo "📝 Synthesizing diffs into Markdown..."
-cat "$MD_PROMPT_FILE" | gemini-api generate -m gemini-3.5-flash --stdin > "$MD_OUTPUT"
+gemini-api generate -m gemini-3.5-flash "$MD_PROMPT_FILE" > "$MD_OUTPUT"
 
 # 4. Stage 2: Generate the Dynamic HTML Dashboard
 HTML_PROMPT_FILE=$(mktemp)
@@ -47,7 +47,7 @@ EOF
 
 HTML_OUTPUT="release-${LATEST_TAG}.html"
 echo "🌐 Generating dynamic HTML dashboard..."
-cat "$HTML_PROMPT_FILE" | gemini-api generate -m gemini-3.5-flash --stdin > "$HTML_OUTPUT"
+gemini-api generate -m gemini-3.5-flash "$HTML_PROMPT_FILE" > "$HTML_OUTPUT"
 
 # Clean up
 rm "$MD_PROMPT_FILE" "$HTML_PROMPT_FILE"
