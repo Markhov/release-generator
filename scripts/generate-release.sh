@@ -25,10 +25,10 @@ EOF
 
 cat <<EOF > "$MD_BODY_FILE"
 {
-  "systemInstruction": {
+  "system_instruction": {
     "parts": [{ "text": "You are a Lead Technical Writer. Translate these git commits and code diffs into clean, human-readable release notes. Output ONLY standard Markdown grouping changes into: ### 🚀 Features, ### 🐛 Bug Fixes, and ### 🛠️ Under the Hood. Focus on user-facing value." }]
   },
-  "generationConfig": {
+  "generation_config": {
     "temperature": 0.1
   }
 }
@@ -60,10 +60,10 @@ EOF
 
 cat <<EOF > "$HTML_BODY_FILE"
 {
-  "systemInstruction": {
+  "system_instruction": {
     "parts": [{ "text": "You are an expert frontend developer. Convert the provided Markdown release notes into a single-file, interactive HTML page. Requirements: Use embedded CSS/JS. Include a modern UI with a dark mode toggle. Add interactive filters for Features, Bugs, and Under the Hood. Output ONLY valid HTML code starting with <!DOCTYPE html>. Do not wrap it in markdown codeblocks." }]
   },
-  "generationConfig": {
+  "generation_config": {
     "temperature": 0.1
   }
 }
