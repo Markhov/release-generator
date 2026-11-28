@@ -27,7 +27,7 @@ EOF
 
 MD_OUTPUT="RELEASE_NOTES_${LATEST_TAG}.md"
 echo "📝 Synthesizing diffs into Markdown..."
-cat "$MD_PROMPT_FILE" | gemini-api-cli prompt --model gemini-3.1-pro-preview --temperature 0.2 > "$MD_OUTPUT"
+cat "$MD_PROMPT_FILE" | gemini-api-cli prompt --m gemini-3.1-pro-preview --temperature 0.2 > "$MD_OUTPUT"
 
 # 4. Stage 2: Generate the Dynamic HTML Dashboard
 HTML_PROMPT_FILE=$(mktemp)
@@ -47,7 +47,8 @@ EOF
 
 HTML_OUTPUT="release-${LATEST_TAG}.html"
 echo "🌐 Generating dynamic HTML dashboard..."
-cat "$HTML_PROMPT_FILE" | gemini-api-cli prompt --model gemini-3.1-pro-preview --temperature 0.4 > "$HTML_OUTPUT"
+cat "$HTML_PROMPT_FILE" | gemini-api-cli prompt --mclear
+ gemini-3.1-pro-preview --temperature 0.4 > "$HTML_OUTPUT"
 
 # Clean up
 rm "$MD_PROMPT_FILE" "$HTML_PROMPT_FILE"
